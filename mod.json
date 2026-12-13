@@ -1,0 +1,33 @@
+{
+    "modId": "brs_belgian_signals",
+    "revision": 121,
+    "cosmetic": false,
+    "dependencies": [],
+    "incompatibilities": null,
+    "params": [
+        {
+            "key": "brs_rijrichting",
+            "name": "Running side / rijrichting",
+            "tooltip": "Which track trains normally run on when there are two. Left, as in Belgium: the left track is normal track (normaalspoor) and the right one counter track (tegenspoor, blinking lamps). Choose Right if you run on the right. Applies when a game is loaded.",
+            "uiType": "ComboBox",
+            "values": [
+                "Left, as in Belgium (links)",
+                "Right (rechts)"
+            ],
+            "defaultIndex": 0,
+            "yearFrom": 0,
+            "yearTo": 0
+        }
+    ],
+    "severityAdd": "None",
+    "severityRemove": "Warning",
+    "preRunScript": {
+        "fileName": ""
+    },
+    "runScript": {
+        "fileName": ""
+    },
+    "postRunScript": {
+        "fileName": ""
+    }
+}

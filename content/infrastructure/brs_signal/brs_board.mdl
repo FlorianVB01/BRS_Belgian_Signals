@@ -1,0 +1,39 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.300, -0.170, 3.011, },
+			bbMin = { -0.470, -0.310, 2.241, },
+		},
+		collider = {
+			params = { halfExtents = { 0.4, 0.1, 0.4, }, },
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+			type = "NONE",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_onder_kast_lod0.msh",
+							name = "BRS_Onder_Kast",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_keper_front.mtl", },
+							mesh = "msh/brs_onder_front_lod0.msh",
+							name = "BRS_Onder_Front",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 1500,
+			},
+		},
+		metadata = {},
+		version = 2,
+	}
+end

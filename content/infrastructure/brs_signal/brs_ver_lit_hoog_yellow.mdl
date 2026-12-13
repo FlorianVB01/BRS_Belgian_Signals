@@ -1,0 +1,41 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.099, -0.0595, 3.46968, },
+			bbMin = { -0.099, -0.0635, 3.27168, },
+		},
+		collider = {
+			params = { halfExtents = { 0.05, 0.01, 0.05, }, },
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.0615, 3.37068, 1, },
+			type = "NONE",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_emit_yellow.mtl", },
+							mesh = "msh/brs_ver_lit_hoog_yellow_lod0.msh",
+							name = "BRS_Ver_Lit",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 1500,
+			},
+		},
+		metadata = {
+			lightSourceList = {
+				lights = {
+					{ angleMax = 70, angleMin = 30, color = { 1, 0.66, 0.05, }, fadeOutStart = 700, invertMask = true, lightId = "brs_ver_hoog_yellow_lgt",
+						mask = 0, meshId = "", mode = "LIGHT", radius = 6, strength = 1.5,
+						transf = { 0, -0.9397, -0.342, 0, -1, 0, 0, 0, 0, 0.342, -0.9397, 0, 0, -0.0915, 3.37068, 1, }, type = "SPOT", visibleFrom = -1, visibleTo = 800, },
+				},
+			},
+		},
+		version = 2,
+	}
+end

@@ -1,0 +1,57 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.26, 0.0875, 3.876, },
+			bbMin = { -0.26, -0.0575, -0.7, },
+		},
+		collider = {
+			params = { halfExtents = { 0.26, 0.0575, 1.938, }, },
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1.938, 1, },
+			type = "BOX",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_ver_hood_hoog_lod0.msh",
+							name = "BRS_Ver_Hood",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_ver_back_hoog_lod0.msh",
+							name = "BRS_Ver_Back",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_verbak_hoog.mtl", },
+							mesh = "msh/brs_ver_face_hoog_lod0.msh",
+							name = "BRS_Ver_Face",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_verplaat_hoog.mtl", },
+							mesh = "msh/brs_ver_plate_hoog_lod0.msh",
+							name = "BRS_Ver_Plate",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_grey.mtl", },
+							mesh = "msh/brs_ver_body_hoog_lod0.msh",
+							name = "BRS_Ver_Body",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 600,
+			},
+		},
+		metadata = { },
+		version = 2,
+	}
+end

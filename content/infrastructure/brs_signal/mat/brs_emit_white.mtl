@@ -1,0 +1,13 @@
+function data()
+return {
+		__version = "",
+		order = 0,
+		params = {
+			emissive_scale = { fragmentProperties = { { emissiveScale = { 4, 4, 4, }, fromTime = 0, toTime = 24, }, }, },
+			light_receiver = { fragmentProperties = { { isLegacyMaterial = false, lightMask = 2, }, }, },
+			map_emissive = { fragmentSamplers = { emissiveTex = { fileName = "/infrastructure/brs_signal/tex/brs_emit_white.dds", type = "TWOD", wrapS = "REPEAT", wrapT = "REPEAT", }, }, },
+			polygon_offset = { fragmentProperties = { { factor = -1, units = -1, }, }, },
+		},
+		type = "EMISSIVE",
+	}
+end

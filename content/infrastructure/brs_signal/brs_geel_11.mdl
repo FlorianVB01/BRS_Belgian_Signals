@@ -1,0 +1,41 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.32, 0.005, 0.18, },
+			bbMin = { -0.32, -0.005, -0.18, },
+		},
+		collider = {
+			params = { halfExtents = { 0.32, 0.005, 0.18, }, },
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+			type = "NONE",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_cijfer_geel.mtl", },
+							mesh = "msh/brs_boven_cijfer_11_lod0.msh",
+							name = "BRS_Boven",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 1500,
+			},
+		},
+		metadata = {
+			lightSourceList = {
+				lights = {
+					{ angleMax = 40, angleMin = 10, color = { 1, 0.6, 0.05, }, fadeOutStart = 300, invertMask = true, lightId = "brs_boven_lgt",
+						mask = 0, meshId = "", mode = "LIGHT", radius = 2.5, strength = 0.5,
+						transf = { 0, -0.9397, -0.342, 0, -1, 0, 0, 0, 0, 0.342, -0.9397, 0, 0, -0.030, 0, 1, }, type = "SPOT", visibleFrom = -1, visibleTo = 400, },
+				},
+			},
+		},
+		version = 2,
+	}
+end

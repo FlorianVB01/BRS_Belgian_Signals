@@ -1,0 +1,8 @@
+# game-generated caches
+.cooked_*/
+**/.cooked_*
+__pycache__/
+*.pyc
+# OS noise
+Thumbs.db
+.DS_Store

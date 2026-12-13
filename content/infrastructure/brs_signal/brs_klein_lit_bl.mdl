@@ -1,0 +1,41 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { -0.059, 0.00786611, 0.424545, },
+			bbMin = { -0.225, -0.294134, 0.258545, },
+		},
+		collider = {
+			params = { halfExtents = { 0.05, 0.01, 0.05, }, },
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.142, 0.00586611, 0.341545, 1, },
+			type = "NONE",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_emit_white.mtl", },
+							mesh = "msh/brs_ks_lit_bl_lod0.msh",
+							name = "BRS_KS_Lit",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 1500,
+			},
+		},
+		metadata = {
+			lightSourceList = {
+				lights = {
+					{ angleMax = 70, angleMin = 30, color = { 1, 1, 0.95, }, fadeOutStart = 700, invertMask = true, lightId = "brs_klein_bl_lgt",
+						mask = 0, meshId = "", mode = "LIGHT", radius = 6, strength = 1.5,
+						transf = { 0, -0.9397, -0.342, 0, -1, 0, 0, 0, 0, 0.342, -0.9397, 0, -0.142, -0.0241339, 0.341545, 1, }, type = "SPOT", visibleFrom = -1, visibleTo = 800, },
+				},
+			},
+		},
+		version = 2,
+	}
+end

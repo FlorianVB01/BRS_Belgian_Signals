@@ -1,0 +1,57 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.4, 0.055, 0.85, },
+			bbMin = { -0.4, -0.087, -0.7, },
+		},
+		collider = {
+			params = { halfExtents = { 0.4, 0.055, 0.425, }, },
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0.425, 1, },
+			type = "BOX",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_ks_hood_lod0.msh",
+							name = "BRS_KS_Hood",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_ks_back_lod0.msh",
+							name = "BRS_KS_Back",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_ksbak.mtl", },
+							mesh = "msh/brs_ks_face_lod0.msh",
+							name = "BRS_KS_Face",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_ksplaat.mtl", },
+							mesh = "msh/brs_ks_plate_lod0.msh",
+							name = "BRS_KS_Plate",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_grey.mtl", },
+							mesh = "msh/brs_ks_body_lod0.msh",
+							name = "BRS_KS_Body",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 600,
+			},
+		},
+		metadata = { },
+		version = 2,
+	}
+end

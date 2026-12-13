@@ -1,0 +1,217 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.36, 0.38, 4.4, },
+			bbMin = { -0.56, -0.3, -0.6, },
+		},
+		collider = {
+			params = { halfExtents = { 0.46, 0.34, 2.5, }, },
+			transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0.1, 0.04, 1.9, 1, },
+			type = "NONE",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_mast.mtl", },
+							mesh = "msh/brs_mast_kort_l_lod0.msh",
+							name = "BRS_Mast",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_seinbak.mtl", },
+							mesh = "msh/brs_paneel_l_lod0.msh",
+							name = "BRS_Seinbak",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_omlijning.mtl", },
+							mesh = "msh/brs_omlijning_l_lod0.msh",
+							name = "BRS_Witte_Omlijning",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_concrete.mtl", },
+							mesh = "msh/brs_voet_l_lod0.msh",
+							name = "BRS_Voet",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_grey.mtl", },
+							mesh = "msh/brs_bordes_d_l_lod0.msh",
+							name = "BRS_Bordes",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_rooster.mtl", },
+							mesh = "msh/brs_rooster_d_l_lod0.msh",
+							name = "BRS_Rooster",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_zonnekap_2_l_lod0.msh",
+							name = "BRS_Zonnekappen",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_lampachter_2_l_lod0.msh",
+							name = "BRS_Lampen_Achter",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_lampenhouder.mtl", },
+							mesh = "msh/brs_lampenhouder_l_lod0.msh",
+							name = "BRS_Lampenhouder_green",
+							transf = { 1.72249, -0, -0, -0, -0, 0, 1.72249, 0, -0, -0.0191388, 0, 0, 0.165, -0.352105, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lampring.mtl", },
+							mesh = "msh/brs_lampring_l_lod0.msh",
+							name = "BRS_Lampring_green",
+							transf = { 0.08, -0, -0, -0, -0, 0, 0.08, 0, -0, -0.0420632, 0, 0, 0.165, -0.402632, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_glas_green_uit.mtl", },
+							mesh = "msh/brs_lampglas_l_lod0.msh",
+							name = "BRS_Lampglas_green",
+							transf = { 0.0736842, -0, -0, -0, -0, 0.0157895, 0, 0, -0, 0, 0.0736842, 0, 0.165, -0.39, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lens_green.mtl", },
+							mesh = "msh/brs_lamp_disc_l_lod0.msh",
+							name = "BRS_Raster_green",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, 0.165, -0.406989, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lampenhouder.mtl", },
+							mesh = "msh/brs_lampenhouder_l_lod0.msh",
+							name = "BRS_Lampenhouder_uitbouw",
+							transf = { 1.72249, -0, -0, -0, -0, 0, 1.72249, 0, -0, -0.0191388, 0, 0, -0.455, -0.352105, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lampring.mtl", },
+							mesh = "msh/brs_lampring_l_lod0.msh",
+							name = "BRS_Lampring_uitbouw",
+							transf = { 0.08, -0, -0, -0, -0, 0, 0.08, 0, -0, -0.0420632, 0, 0, -0.455, -0.402632, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_glas_yellow_uit.mtl", },
+							mesh = "msh/brs_lampglas_l_lod0.msh",
+							name = "BRS_Lampglas_uitbouw",
+							transf = { 0.0736842, -0, -0, -0, -0, 0.0157895, 0, 0, -0, 0, 0.0736842, 0, -0.455, -0.39, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lens_yellow.mtl", },
+							mesh = "msh/brs_lamp_disc_l_lod0.msh",
+							name = "BRS_Raster_uitbouw",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0.455, -0.406989, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lampenhouder.mtl", },
+							mesh = "msh/brs_lampenhouder_l_lod0.msh",
+							name = "BRS_Lampenhouder_yellow",
+							transf = { 1.72249, -0, -0, -0, -0, 0, 1.72249, 0, -0, -0.0191388, 0, 0, 0.165, -0.352105, 3.6, 1, },
+						},
+						{
+							materials = { "mat/brs_lampring.mtl", },
+							mesh = "msh/brs_lampring_l_lod0.msh",
+							name = "BRS_Lampring_yellow",
+							transf = { 0.08, -0, -0, -0, -0, 0, 0.08, 0, -0, -0.0420632, 0, 0, 0.165, -0.402632, 3.6, 1, },
+						},
+						{
+							materials = { "mat/brs_glas_yellow_uit.mtl", },
+							mesh = "msh/brs_lampglas_l_lod0.msh",
+							name = "BRS_Lampglas_yellow",
+							transf = { 0.0736842, -0, -0, -0, -0, 0.0157895, 0, 0, -0, 0, 0.0736842, 0, 0.165, -0.39, 3.6, 1, },
+						},
+						{
+							materials = { "mat/brs_lens_yellow.mtl", },
+							mesh = "msh/brs_lamp_disc_l_lod0.msh",
+							name = "BRS_Raster_yellow",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, 0.165, -0.406989, 3.6, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 300,
+			},
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_mast.mtl", },
+							mesh = "msh/brs_mast_kort_lo_l_lod0.msh",
+							name = "BRS_Mast",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_seinbak.mtl", },
+							mesh = "msh/brs_paneel_l_lod0.msh",
+							name = "BRS_Seinbak",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_omlijning.mtl", },
+							mesh = "msh/brs_omlijning_l_lod0.msh",
+							name = "BRS_Witte_Omlijning",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_concrete.mtl", },
+							mesh = "msh/brs_voet_l_lod0.msh",
+							name = "BRS_Voet",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_glas_green_uit.mtl", },
+							mesh = "msh/brs_lampglas_l_lod0.msh",
+							name = "BRS_Lampglas_green",
+							transf = { 0.0736842, -0, -0, -0, -0, 0.0157895, 0, 0, -0, 0, 0.0736842, 0, 0.165, -0.39, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lens_green.mtl", },
+							mesh = "msh/brs_lamp_disc_l_lod0.msh",
+							name = "BRS_Raster_green",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, 0.165, -0.406989, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_glas_yellow_uit.mtl", },
+							mesh = "msh/brs_lampglas_l_lod0.msh",
+							name = "BRS_Lampglas_uitbouw",
+							transf = { 0.0736842, -0, -0, -0, -0, 0.0157895, 0, 0, -0, 0, 0.0736842, 0, -0.455, -0.39, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_lens_yellow.mtl", },
+							mesh = "msh/brs_lamp_disc_l_lod0.msh",
+							name = "BRS_Raster_uitbouw",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0.455, -0.406989, 4.29, 1, },
+						},
+						{
+							materials = { "mat/brs_glas_yellow_uit.mtl", },
+							mesh = "msh/brs_lampglas_l_lod0.msh",
+							name = "BRS_Lampglas_yellow",
+							transf = { 0.0736842, -0, -0, -0, -0, 0.0157895, 0, 0, -0, 0, 0.0736842, 0, 0.165, -0.39, 3.6, 1, },
+						},
+						{
+							materials = { "mat/brs_lens_yellow.mtl", },
+							mesh = "msh/brs_lamp_disc_l_lod0.msh",
+							name = "BRS_Raster_yellow",
+							transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, 0.165, -0.406989, 3.6, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, -0, -0, -0, -0, 1, 0, 0, -0, 0, 1, 0, -0, 0, 0, 1, },
+				},
+				visibleFrom = 300,
+				visibleTo = 1500,
+			},
+		},
+		metadata = { },
+		version = 2,
+	}
+end

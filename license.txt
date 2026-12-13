@@ -1,0 +1,22 @@
+Belgian Signals / Belgische seinen (Transport Fever 3 mod, id brs_belgian_signals)
+Copyright (c) 2026 Justfl0. All rights reserved.
+
+Allowed:
+- Download, subscribe to and use the mod in the game.
+- Make and publish save games, screenshots and videos that use the mod.
+- Other mods may require this mod as a dependency, as long as they do not contain or
+  redistribute files from it.
+
+Source code on GitHub:
+- The source is published at github.com/FlorianVB01/BRS_Belgian_Signals so that others can read
+  it, report issues and propose changes. You may modify the files for that purpose and offer
+  your changes to the author as a pull request. The author decides what is merged and
+  remains the only one who publishes the mod.
+
+Not allowed without the author's prior written permission:
+- Re-uploading or redistributing the mod or parts of it, on the Mod Hub or elsewhere.
+- Using the models, textures, icons or files in other mods or products.
+
+All models, textures and icons were made for this mod; it contains no files of the game.
+Shapes, colours and dimensions follow the public Infrabel signalling documents.
+Provided as is, without warranty.

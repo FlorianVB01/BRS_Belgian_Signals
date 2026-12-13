@@ -1,0 +1,45 @@
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.730, -0.170, 5.131, },
+			bbMin = { -0.470, -0.310, 4.511, },
+		},
+		collider = {
+			params = { halfExtents = { 0.6, 0.1, 0.25, }, },
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+			type = "NONE",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_boven_kast_lod0.msh",
+							name = "BRS_Boven_Kast",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_black.mtl", },
+							mesh = "msh/brs_boven_kabel_lod0.msh",
+							name = "BRS_Boven_Kabel",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+						{
+							materials = { "mat/brs_keper_front.mtl", },
+							mesh = "msh/brs_boven_front_lod0.msh",
+							name = "BRS_Boven_Front",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 1500,
+			},
+		},
+		metadata = {},
+		version = 2,
+	}
+end

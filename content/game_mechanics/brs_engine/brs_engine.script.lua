@@ -170,9 +170,6 @@ local CALL_RANGE_M = 1500
 -- green-yellow vertical says: the section after the next signal is short. A train holds this
 -- speed (km/h) until it passes a signal showing plain green.
 local GYV_KMH = 100
--- the automatic regime: true = by the side of the track the signal was built on (what the
--- construction does for the extension too); false = from the parallel tracks (older rule)
-local AUTO_BY_SIDE = true
 local SIGHT_KMH = 40        -- after passing a signal at red + white, up to the next signal
 local BRAKE_PLAN = 1.5      -- m/s2: braking curves (towards an announced limit, towards red + white, and
                             -- towards a stop at the next signal after double yellow) are planned with
@@ -207,7 +204,10 @@ local UNKNOWN_ASPECT = "G"
 -- in a row agree. 1 = at once (can flicker for a moment when a train gets a new path).
 local CONFIRM = 2
 
-local PERIOD = 0.1          -- seconds between two calculations
+-- At normal speed the simulation steps every 0.2 s, so this is every second step (0.35 and
+-- not 0.4, so that a step that comes a little early still counts).
+local PERIOD = 0.35         -- seconds between two calculations
+local PAUSED_PERIOD = 1.0   -- seconds between two calculations while the game is paused
 local PERIOD_CALLS = 20     -- ... or this many update calls, when the clock can not be read
 local LOOKAHEAD = 220       -- how many track pieces of a train's path are read ahead of the train
 local LOOKBACK = 60         -- ... and behind it
@@ -215,24 +215,21 @@ local MAX_BLOCK = 160       -- longest block that is remembered, in track pieces
 local SCANS_PER_TICK = 12   -- how many train paths are read again per calculation (to keep them fresh)
 local NEW_PATHS_PER_TICK = 40  -- how many trains with a new path are read per calculation
 local PATH_MAX_AGE = 300    -- a train's path is read again after this many calculations
+local RESCAN_GAP = 5        -- fewest calculations between two map searches asked for by a build
 local RESCAN_EVERY = 600    -- the map is searched for new signals after this many calculations
 local CHECK_EVERY = 50      -- a signal and its lamps are checked after this many calculations
 local REFRESH_EVERY = 600   -- the lamps are put in place again after this many calculations
-local PENDING_RETRY = 80    -- a lamp that was not created is asked for again after this many
-local STATUS_EVERY = 1200   -- a status line is written to the log after this many calculations (2 minutes)
+local PENDING_RETRY = 40    -- a lamp that was not created is asked for again after this many
+local STATUS_EVERY = 1200   -- a status line is written to the log after this many calculations (8 minutes at normal speed)
 local OFF_SCALE = 0.0001    -- size of a lamp that is off
--- Tegenspoor: the lamps blink. One blink is this many calculations (10 = one second at
--- PERIOD 0.1), lit for the first ON_TICKS of them.
-local BLINK_TICKS = 10
-local BLINK_ON = 5
+-- Tegenspoor: the lamps blink. One blink is this many calculations (4 = about 1.6 s at
+-- normal speed), lit for the first BLINK_ON of them.
+local BLINK_TICKS = 4
+local BLINK_ON = 2
 -- The regime of a signal comes from its track: on a double track line one track is
 -- normaalspoor and the other tegenspoor. In Belgium trains run on the left, so the left track
 -- is normaalspoor; the mod setting "running side" turns that round for players who run right.
 local TRAFFIC_LEFT_DEFAULT = true
-local PAR_MIN, PAR_MAX = 3.5, 8.0   -- a parallel track lies this far from the signal's own track, in metres (track spacing)
-local PAR_SEARCH = 12.0             -- tracks further than this from the signal are not looked at
-local PAR_DOT = 0.85                -- and runs this nearly in the same direction (cosine)
-local GRID = 24                     -- cell size of the coarse grid of track pieces
 
 -- ============================================================================================
 -- Small helpers
@@ -362,165 +359,8 @@ local function trafficLeft()
 	return TRAFFIC_LEFT_DEFAULT
 end
 
--- A coarse grid of all track pieces on the map, for finding the track next to a signal.
--- Rebuilt whenever the map is searched for signals.
-local TRACKS = nil
 local REGC = {}     -- signal -> regime, reset at every scan
-local TRACK_N = nil -- number of track pieces in the grid, for the log
-local GRIDV = nil   -- st.gridv this copy of the script last built its grid for
-local function gkey(x, y) return math.floor(x / GRID) .. ":" .. math.floor(y / GRID) end
-local SEEDS = {}    -- track pieces seen under trains: where the walk over the track starts
-local SEED_N = 0
-local function seedTrack(en)
-	if type(en) == "number" and en >= 0 and not SEEDS[en] then SEEDS[en] = true; SEED_N = SEED_N + 1 end
-end
-local GRID_MAX = 30000  -- at most this many track pieces are walked
-
-local function buildTrackGrid(st)
-	local grid, n, err = {}, 0, nil
-	local function visit(en)
-		local ok, e = pcall(function()
-			local be = comp(en, CT().BASE_EDGE)
-			if be == nil then return end
-			local n0, n1 = comp(be.node0, CT().BASE_NODE), comp(be.node1, CT().BASE_NODE)
-			if n0 == nil or n1 == nil then return end
-			local p0, p1 = n0.position, n1.position
-			local seg = { p0.x, p0.y, p1.x, p1.y, (p0.z + p1.z) / 2, en }
-			for cx = math.floor(math.min(p0.x, p1.x) / GRID), math.floor(math.max(p0.x, p1.x) / GRID) do
-				for cy = math.floor(math.min(p0.y, p1.y) / GRID), math.floor(math.max(p0.y, p1.y) / GRID) do
-					local k = cx .. ":" .. cy
-					local cell = grid[k]
-					if cell == nil then cell = {}; grid[k] = cell end
-					cell[#cell + 1] = seg
-				end
-			end
-			n = n + 1
-		end)
-		if not ok and err == nil then err = tostring(e) end
-	end
-	-- 1) list every track piece at once, if the game allows it (the component type differs
-	--    between game versions, and not every type can be looped over)
-	local ok, e = false, "no component type found"
-	for _, name in ipairs({ "BASE_EDGE_TRACK", "TRACK_EDGE", "BASE_EDGE", "TRANSPORT_NETWORK" }) do
-		local ctype = nil
-		pcall(function() ctype = CT()[name] end)
-		if ctype ~= nil then
-			local vis = visit
-			if name == "BASE_EDGE" or name == "TRANSPORT_NETWORK" then
-				-- streets included: keep the edges that are not a street
-				vis = function(en)
-					local street = nil
-					pcall(function() street = api.engine.getComponent(en, CT().BASE_EDGE_STREET) end)
-					if street == nil then visit(en) end
-				end
-			end
-			ok, e = pcall(function() api.engine.forEachEntityWithComponent(vis, ctype) end)
-			if ok and n > 0 then once("gridtype", "track grid: track pieces listed with " .. name); break end
-			if not ok then once("gridfail" .. name, "track grid: cannot list the track pieces with " .. name .. ": " .. tostring(e)) end
-			ok = false
-			grid, n = {}, 0
-		end
-	end
-	-- 2) or else walk over the track from the pieces that trains have driven on (and the
-	--    pieces under our signals), node by node, with getNodeTrackSegments
-	if not ok then
-		local seen, queue, qi = {}, {}, 1
-		local function push(en)
-			if type(en) == "number" and en >= 0 and not seen[en] then seen[en] = true; queue[#queue + 1] = en end
-		end
-		for en in pairs(SEEDS) do push(en) end
-		if st ~= nil then
-			for _, b in pairs(st.bl or {}) do for _, en in ipairs(b.ents or {}) do push(en) end end
-			for _, sg in pairs(st.sig or {}) do
-				pcall(function()
-					local ed = api.engine.system.streetSystem.getEdgeForEdgeObject(sg.e)
-					if type(ed) == "number" then push(ed) elseif ed ~= nil and ed.entity then push(ed.entity) end
-				end)
-			end
-		end
-		local seeds = #queue
-		while qi <= #queue and qi <= GRID_MAX do
-			local en = queue[qi]; qi = qi + 1
-			visit(en)
-			pcall(function()
-				local be = comp(en, CT().BASE_EDGE)
-				if be == nil then return end
-				for _, nd in ipairs({ be.node0, be.node1 }) do
-					local segs = api.engine.system.streetSystem.getNodeTrackSegments(nd)
-					if segs ~= nil then for i = 1, #segs do push(segs[i]) end end
-				end
-			end)
-		end
-		ok = true
-		if n > 0 then once("gridwalk", "track grid: " .. n .. " track pieces found by walking the track from " .. seeds .. " known pieces") end
-	end
-	if err then once("gridvisit", "track grid: cannot read a track piece: " .. err) end
-	TRACKS = ok and grid or nil
-	if n ~= TRACK_N then log("track pieces on the map: " .. n); TRACK_N = n end
-	return n
-end
-
--- Which side of this signal's own track has a parallel track: "left", "right", "both" or
--- "none", seen in the direction of travel. The own track is the parallel piece nearest to
--- the signal (it stands some 2.6 m beside it); a neighbour is another parallel piece at
--- track spacing (PAR_MIN..PAR_MAX) from that one.
-local function parallelSides(h, ownRight)
-	if TRACKS == nil or h == nil then return nil end
-	local px, py, pz = h[13], h[14], h[15]
-	local dx, dy = h[5], h[6]                       -- the direction of travel
-	local dl = math.sqrt(dx * dx + dy * dy)
-	if dl < 1e-6 then return nil end
-	dx, dy = dx / dl, dy / dl
-	local lx, ly = -dy, dx                          -- to the left of it
-	local sides = {}                                -- signed distances of parallel pieces, + = left
-	local cx, cy = math.floor(px / GRID), math.floor(py / GRID)
-	for gx = cx - 1, cx + 1 do
-		for gy = cy - 1, cy + 1 do
-			for _, sg in ipairs(TRACKS[gx .. ":" .. gy] or {}) do
-				if math.abs(sg[5] - pz) < 3.5 then
-					local ux, uy = sg[3] - sg[1], sg[4] - sg[2]
-					local ul = math.sqrt(ux * ux + uy * uy)
-					if ul > 0.5 and math.abs((ux * dx + uy * dy) / ul) > PAR_DOT then
-						-- the point of this piece nearest to the signal
-						local t = ((px - sg[1]) * ux + (py - sg[2]) * uy) / (ul * ul)
-						if t >= -0.05 and t <= 1.05 then
-							t = math.max(0, math.min(1, t))
-							local qx, qy = sg[1] + t * ux - px, sg[2] + t * uy - py
-							local side = qx * lx + qy * ly
-							local along = qx * dx + qy * dy
-							if math.abs(along) < 6 and math.abs(side) <= PAR_SEARCH then sides[#sides + 1] = side end
-						end
-					end
-				end
-			end
-		end
-	end
-	if #sides == 0 then return nil end
-	-- the own track: the nearest piece on the side the signal was built on (a signal on the
-	-- left of its track has that track on its right); a neighbour at track spacing on the
-	-- signal's own side can be nearer still, so the side matters
-	local own = nil
-	for _, sd in ipairs(sides) do
-		if (ownRight and sd < 0) or (not ownRight and sd > 0) then
-			if own == nil or math.abs(sd) < math.abs(own) then own = sd end
-		end
-	end
-	if own == nil then
-		own = sides[1]
-		for _, sd in ipairs(sides) do if math.abs(sd) < math.abs(own) then own = sd end end
-	end
-	local hasL, hasR = false, false
-	for _, sd in ipairs(sides) do
-		local d = sd - own
-		if math.abs(d) >= PAR_MIN and math.abs(d) <= PAR_MAX then
-			if d > 0 then hasL = true else hasR = true end
-		end
-	end
-	if hasL and hasR then return "both" end
-	if hasL then return "left" end
-	if hasR then return "right" end
-	return "none"
-end
+local GRIDV = nil   -- st.gridv at this copy's last reset of REGC and the mod settings
 
 local function scanSignals(st)
 	local found, new = 0, 0
@@ -538,19 +378,17 @@ local function scanSignals(st)
 			end
 		end
 	end
-	local ok = pcall(function() api.engine.forEachEntityWithComponent(visit, CT().EDGE_OBJECT) end)
-	if not ok then
-		found, new = 0, 0
-		ok = guard("scan", function() api.engine.forEachEntity(visit) end)
-	end
-	-- the track may have changed: look at the neighbouring tracks and the mod settings again.
+	-- the street system's map lists every edge object (signals, waypoints, street stops)
+	guard("scan", function()
+		for e in pairs(api.engine.system.streetSystem.getEdgeObject2EdgeMap()) do visit(e) end
+	end)
+	-- the regimes and the mod settings are read again.
 	-- (st.gridv tells the other copies of this script, which the game runs in turn, to do the same)
-	local pieces = buildTrackGrid(st)
 	REGC = {}
 	MODP = nil
 	st.gridv = (st.gridv or 0) + 1
 	GRIDV = st.gridv
-	if (st.scans or 0) == 0 then log("running on the " .. (trafficLeft() and "left" or "right") .. " (" .. pieces .. " track pieces)") end
+	if (st.scans or 0) == 0 then log("running on the " .. (trafficLeft() and "left" or "right")) end
 	if new > 0 then log("signals on the map: " .. found .. " (" .. new .. " new)") end
 	st.scans = (st.scans or 0) + 1
 	-- forget the blocks of signals that are gone
@@ -670,10 +508,8 @@ local function headMatrix(e, kind)
 end
 
 -- The place of one lamp: the signal's matrix `h`, moved to the lamp `p`, with size `sc`.
--- The regime of a signal: "ns" or "ts". Set by hand in the build menu, or else worked out
--- from the track: with running on the left, a parallel track on the right means this is the
--- left track and so normaalspoor; a parallel track on the left means tegenspoor. A single
--- track, or a track with neighbours on both sides, is normaalspoor.
+-- The regime of a signal: "ns" or "ts". Set by hand in the build menu, or else from the side of
+-- its track the signal was built on.
 local function regimeOf(e, kind)
 	local r = REGC[e]
 	if r ~= nil then return r end
@@ -681,7 +517,7 @@ local function regimeOf(e, kind)
 	if SIMPLE[kind or kindOf(e)] then r = "ns"
 	elseif o.regime == 2 then r = "ns"
 	elseif o.regime == 3 then r = "ts"
-	elseif AUTO_BY_SIDE then
+	else
 		-- a signal built on the far side of its track (the right, when running on the left as
 		-- in Belgium) is a counter-track signal; the construction uses the same rule for the
 		-- side of the extension (brs_signal.script.lua)
@@ -689,15 +525,6 @@ local function regimeOf(e, kind)
 		local right = eo ~= nil and sideOf(eo) == 2
 		r = (right == trafficLeft()) and "ts" or "ns"
 		once("regime" .. tostring(e), "signal " .. tostring(e) .. ": regime " .. string.upper(r) .. " (built on the " .. (right and "right" or "left") .. ")")
-	else
-		-- built on the left of its track (option 1) -> the own track lies to the right
-		local eo = edgeObject(e)
-		local sides = parallelSides((headMatrix(e, kind or kindOf(e) or "main")), (eo == nil) or sideOf(eo) ~= 2)
-		local left = trafficLeft()
-		if sides == "left" then r = left and "ts" or "ns"
-		elseif sides == "right" then r = left and "ns" or "ts"
-		else r = "ns" end
-		once("regime" .. tostring(e), "signal " .. tostring(e) .. ": regime " .. string.upper(r) .. " (parallel track: " .. tostring(sides) .. ")")
 	end
 	REGC[e] = r
 	return r
@@ -768,7 +595,6 @@ local function edgeInfo(en, ix)
 			once("tnfirst", string.format("track: first piece read: len %s, curve %s km/h, limit %s km/h, switch at ends %s/%s",
 				tostring(r.len), r.curve < 1e8 and string.format("%.0f", r.curve * 3.6) or "-", r.limit < 1e8 and string.format("%.0f", r.limit * 3.6) or "-", tostring(r.sw0), tostring(r.sw1)))
 		end
-		seedTrack(en)
 		a[ix] = r
 	end
 	return r
@@ -1756,7 +1582,7 @@ local function updateSignal(st, key, rec, work, aspect, why, replace, digit, kep
 
 	-- tegenspoor: the lamps blink, in step with the calculation counter
 	local ts = (regime == "ts")
-	local phaseOn = (not ts) or (st.tick % BLINK_TICKS) < BLINK_ON
+	local phaseOn = (not ts) or ((st.blink or 0) % BLINK_TICKS) < BLINK_ON
 	local blinkChanged = ts and (rec.ph ~= phaseOn)
 
 	local refresh = replace or (st.tick + rec.e) % REFRESH_EVERY == 0
@@ -1791,8 +1617,7 @@ local function updateSignal(st, key, rec, work, aspect, why, replace, digit, kep
 		work.move[#work.move + 1] = { rec.lamps.mastkop, lampMatrix(h, { 0, 0, 0 }, 1) }
 	end
 	if aspect ~= rec.a then
-		dbg("signal", rec.e, tostring(rec.a) .. " -> " .. aspect, why or "", "(place from " .. src .. ")")
-		rec.w, rec.wn = nil, nil
+		dbg("signal", rec.e, tostring(rec.a) .. " -> " .. aspect, why or "", "(place from " .. src .. ")")		rec.w, rec.wn = nil, nil
 	end
 	-- what the driver saw: while a train is passing the signal it shows red, so the aspect from
 	-- just before that is the one that counts for the train
@@ -1971,8 +1796,10 @@ end
 
 local firstRun = true   -- of this Lua state
 
-local function tick(st, work)
+local function tick(st, work, paused)
 	st.tick = (st.tick or 0) + 1
+	-- the blink counter: it stands still while the game is paused, so the blink freezes
+	if not paused then st.blink = (st.blink or 0) + 1 end
 	st.bl = st.bl or {}
 	st.tr = st.tr or {}
 	st.spd = st.spd or {}
@@ -1985,14 +1812,18 @@ local function tick(st, work)
 			rec.lamps, rec.a, rec.aq, rec.w, rec.wn, rec.pend, rec.dd = {}, nil, nil, nil, nil, {}, nil
 		end
 	end
-	-- no track known yet but trains have shown us some: look again soon, not in a minute
-	if (TRACK_N or 0) == 0 and SEED_N > 0 and st.tick % 50 == 0 then st.rescan = true end
-	if st.rescan or st.scans == nil or st.tick % RESCAN_EVERY == 0 then
+	-- A build asks for a map search (st.rescan, set in handleEvent). Builds come in bursts,
+	-- so a search asked for by a build waits until RESCAN_GAP calculations after the last search,
+	-- and the caches are reset (st.netver) with the search: once per burst, not once per build.
+	local asked = st.rescan and (st.lastScan == nil or st.tick < st.lastScan or st.tick - st.lastScan >= RESCAN_GAP)
+	if asked or st.scans == nil or st.tick % RESCAN_EVERY == 0 then
+		if st.rescan then st.netver = (st.netver or 0) + 1 end
 		st.rescan = nil
+		st.lastScan = st.tick
 		scanSignals(st)
-	elseif TRACKS == nil or GRIDV ~= st.gridv then
-		-- another copy of this script did the last scan: this copy builds its own track grid
-		buildTrackGrid(st)
+	elseif GRIDV ~= st.gridv then
+		-- another copy of this script did the last scan: this copy reads the regimes and the mod
+		-- settings again too
 		REGC = {}
 		MODP = nil
 		GRIDV = st.gridv
@@ -2011,7 +1842,8 @@ local function tick(st, work)
 		n = n + 1
 		if rec.a ~= nil then lit = lit + 1; count[rec.a] = (count[rec.a] or 0) + 1 end
 	end
-	guard("speeds", trainSpeeds, st, work)
+	-- paused: no train moves, so the braking ramp must not run on
+	if not paused then guard("speeds", trainSpeeds, st, work) end
 	firstRun = false
 	-- a line in the log one minute after the first signal was built, and then now and then
 	if n > 0 and (st.told == nil or st.told < st.tick - 1 or st.told > st.tick + 700) then st.told = st.tick + 600 end
@@ -2099,7 +1931,7 @@ local myLast, calls = nil, 0
 
 -- Is it time for a calculation? The time of the last one is kept in the saved state, because
 -- the next call may come in another Lua state.
-local function due(st, t)
+local function due(st, t, period)
 	if t == nil then
 		calls = calls + 1
 		if calls < PERIOD_CALLS then return false end
@@ -2107,9 +1939,9 @@ local function due(st, t)
 		return true
 	end
 	local last = st.clk
-	if type(last) == "number" and t >= last and t - last < PERIOD - 0.001 then return false end
+	if type(last) == "number" and t >= last and t - last < period - 0.001 then return false end
 	-- the real time since the last calculation (for the braking ramp)
-	if type(last) == "number" and t > last and t - last < 1 then st.dt = math.max(0.05, math.min(0.3, t - last)) else st.dt = PERIOD end
+	if type(last) == "number" and t > last and t - last < 3 * PERIOD then st.dt = math.max(0.05, t - last) else st.dt = PERIOD end
 	st.clk = t
 	return true
 end
@@ -2126,21 +1958,28 @@ function data()
 			end)
 			guard("update", function()
 				local t = clock()
+				-- while the game is paused (dt == 0) nothing moves: one calculation per
+				-- PAUSED_PERIOD is enough for a signal built during the pause to get its lamps
+				local paused = dt == 0
+				local period = paused and PAUSED_PERIOD or PERIOD
 				-- (a quick answer without reading the saved state)
-				if t ~= nil and myLast ~= nil and t >= myLast and t - myLast < PERIOD then return end
+				if t ~= nil and myLast ~= nil and t >= myLast and t - myLast < period then return end
 				local st = state:get() or {}
-				if not due(st, t) then
+				if not due(st, t, period) then
 					if t ~= nil and type(st.clk) == "number" then myLast = st.clk end
 					return
 				end
 				myLast = t
+				-- the first calculation after a pause: the paused time is no braking time
+				if st.pz and not paused then st.dt = PERIOD end
+				st.pz = paused or nil
 				st.sig = st.sig or {}
 				-- one line in the log when a game is started or loaded
 				if firstRun and (t == nil or type(st.hello) ~= "number" or t < st.hello or t - st.hello > 20) then
 					log("game script started, version " .. VERSION)
 					st.hello = t or 0
 				end
-				tick(st, work)
+				tick(st, work, paused)
 				state:set(st)
 			end)
 			return work
@@ -2153,10 +1992,13 @@ function data()
 		handleEvent = function(userParams, state, src, id, name, param)
 			guard("handleEvent", function()
 				if name ~= "onPostBuildProposal" then return end
+				-- only the flag, written once per burst of builds; tick resets the caches
+				-- (st.netver) when it runs the map search
 				local st = state:get() or {}
-				st.rescan = true
-				st.netver = (st.netver or 0) + 1
-				state:set(st)
+				if not st.rescan then
+					st.rescan = true
+					state:set(st)
+				end
 			end)
 		end,
 

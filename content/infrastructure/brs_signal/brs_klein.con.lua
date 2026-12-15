@@ -52,7 +52,7 @@ return {
 				name = _("BRS_SIDE"),
 				values = { _("BRS_LEFT"), _("BRS_RIGHT") },
 				displayMode = "Horizontal",
-				defaultIndex = 1,
+				defaultIndex = 2,
 				yearFrom = 0,
 				yearTo = 0,
 			},
